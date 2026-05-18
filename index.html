@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outdeed Sri Lanka - Indeed Style Job Board Platform</title>
+    
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <style>
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: #f3f2f1;
+        }
+        /* Indeed Official Premium Blue: #2557a7 */
+        .bg-indeed-blue { background-color: #2557a7; }
+        .text-indeed-blue { color: #2557a7; }
+        .border-indeed-blue { border-color: #2557a7; }
+        .hover\:bg-indeed-dark:hover { background-color: #1c4285; }
+        
+        /* Smooth Micro-interactions */
+        .job-card {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+        }
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+        .job-card.active-selected {
+            border-left: 5px solid #2557a7;
+            background-color: #f4f7fc;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-gray-800 selection:bg-blue-200">
+
+    <!-- GLOBAL TOP NAVIGATION BAR -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-40 px-4 md:px-8 py-3.5 flex justify-between items-center shadow-xs">
+        <div class="flex items-center gap-6 md:gap-10">
+            <a href="#" id="logo-trigger" class="text-2xl font-black text-[#2557a7] tracking-tight">Outdeed<span class="text-orange-600">.lk</span></a>
+            
+            <!-- INDEED STYLE TAB ROUTING SYSTEM -->
+            <div class="flex gap-1 md:gap-4 font-bold text-sm text-gray-600">
+                <button id="tab-home" class="px-3 py-2 text-[#2557a7] border-b-3 border-[#2557a7] transition-all cursor-pointer">Find Jobs</button>
+                <button id="tab-my-jobs" class="px-3 py-2 hover:text-[#2557a7] hover:bg-gray-50 rounded-lg transition-all relative cursor-pointer">
+                    My Jobs <span id="my-jobs-badge" class="hidden absolute -top-1 -right-1 bg-orange-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+                <button id="tab-profile" class="px-3 py-2 hover:text-[#2557a7] hover:bg-gray-50 rounded-lg transition-all cursor-pointer">Profile</button>
+            </div>
+        </div>
+        
+        <!-- AUTHENTICATION DYNAMIC TRIGGER BAR -->
+        <div class="flex items-center gap-4">
+            <button id="nav-post-btn" class="hidden sm:block text-sm font-bold text-[#2557a7] hover:underline cursor-pointer">Post a job</button>
+            <div id="auth-state-area" class="flex items-center gap-3">
+                <!-- Programmatic Nodes: Default Sign In or Dynamic User Profile Profile Label gets rendered here -->
+                <button id="nav-login-btn" class="px-4 py-2 bg-[#2557a7] text-white text-sm font-bold rounded-md hover:bg-indeed-dark transition shadow-xs cursor-pointer">Sign in</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN BODY SECTION SWITCH PANEL -->
+    <div id="main-view-router-container" class="animate-fade-in">
+        
+        <!-- VIEW 1: HOME PANEL (FIND JOBS) -->
+        <section id="view-home" class="block">
+            <!-- DEEP BLUE INDEED SEARCH BOX HUB -->
+            <div class="bg-white border-b border-gray-200 py-10 px-4">
+                <div class="max-w-5xl mx-auto">
+                    <div class="bg-white rounded-xl shadow-md border border-gray-300 p-2 flex flex-col md:flex-row gap-2">
+                        <div class="flex-1 flex items-center gap-3 px-3 py-2.5 border-b md:border-b-0 md:border-r border-gray-200">
+                            <span class="text-gray-500 font-bold text-sm">What</span>
+                            <input type="text" id="search-title" placeholder="Job title, keywords, or company" class="w-full bg-transparent focus:outline-none text-gray-900 font-semibold placeholder:text-gray-400 text-sm">
+                        </div>
+                        <div class="flex-1 flex items-center gap-3 px-3 py-2.5">
+                            <span class="text-gray-500 font-bold text-sm">Where</span>
+                            <select id="search-location" class="w-full bg-transparent focus:outline-none text-gray-900 font-semibold text-sm cursor-pointer">
+                                <option value="">Sri Lanka (All Districts)</option>
+                                <option value="colombo">Colombo</option>
+                                <option value="gampaha">Gampaha</option>
+                                <option value="kandy">Kandy</option>
+                                <option value="galle">Galle</option>
+                                <option value="kurunegala">Kurunegala</option>
+                            </select>
+                        </div>
+                        <button id="search-btn" class="bg-[#2557a7] text-white font-bold text-sm px-8 py-3 rounded-lg hover:bg-indeed-dark transition cursor-pointer">Find jobs</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INDEED SPLIT SCREEN UX MATRIX -->
+            <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Hand Feed List Columns -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="job-counter-string" class="text-sm font-bold text-gray-600">Loading feeds...</span>
+                    </div>
+                    <div id="job-feed-container" class="space-y-3 custom-scrollbar max-h-[75vh] overflow-y-auto pr-1">
+                        <!-- Stream cards array injection loop -->
+                    </div>
+                </div>
+                
+                <!-- Right Hand Detail Content View Column (Indeed Design Element) -->
+                <div class="hidden lg:block lg:col-span-7 sticky top-24">
+                    <div id="job-detail-preview-panel" class="bg-white border border-gray-200 rounded-xl p-6 shadow-xs min-h-[50vh] max-h-[75vh] overflow-y-auto custom-scrollbar flex flex-col justify-center items-center text-center text-gray-400">
+                        <div class="text-5xl mb-3">📄</div>
+                        <p class="font-bold">Select a job card to evaluate full specifications</p>
+                        <p class="text-xs text-gray-400 max-w-xs mt-1">Click on any vacancy card on the left panel to display full corporate requirements, direct salary parameters, and application routing options.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: MY JOBS PANEL (APPLIED SYSTEM RECORDS) -->
+        <section id="view-my-jobs" class="hidden max-w-4xl mx-auto px-4 py-12">
+            <h2 class="text-2xl font-black text-gray-900 mb-2 tracking-tight">My Jobs</h2>
+            <p class="text-sm text-gray-500 mb-6">Track and observe your submitted corporate application states across active platform vacancy routers.</p>
+            <div id="my-jobs-list-container" class="space-y-4">
+                <!-- Injected via user application state arrays -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: PROFILE MANAGEMENT PANEL -->
+        <section id="view-profile" class="hidden max-w-2xl mx-auto px-4 py-12">
+            <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#2557a7] to-orange-500"></div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div id="profile-avatar-node" class="w-16 h-16 bg-blue-100 text-[#2557a7] rounded-full flex items-center justify-center font-black text-2xl uppercase">U</div>
+                    <div>
+                        <h2 id="profile-user-name" class="text-2xl font-black text-gray-900 tracking-tight">Guest Account</h2>
+                        <span class="bg-gray-100 text-gray-600 text-xs font-bold px-2.5 py-1 rounded-md mt-1 inline-block">Outdeed Applicant Base</span>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-100 pt-6 space-y-4">
+                    <div class="flex items-center justify-between text-sm py-2 border-b border-gray-50">
+                        <span class="font-bold text-gray-400 uppercase tracking-wider text-xs">Email Vector Address</span>
+                        <span id="profile-user-email" class="font-semibold text-gray-800">Not Logged In</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm py-2">
+                        <span class="font-bold text-gray-400 uppercase tracking-wider text-xs">Mobile Identification</span>
+                        <span id="profile-user-phone" class="font-semibold text-gray-800">+94 (Configure at Sign In)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- AUTHENTICATION FORM MODAL OVERLAY -->
+    <div id="identity-auth-modal" class="hidden fixed inset-0 bg-black/50 items-center justify-center p-4 z-50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-xl p-6 shadow-2xl relative border border-gray-200">
+            <button id="close-identity-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold cursor-pointer">&times;</button>
+            <h3 class="text-xl font-black text-gray-900 mb-1 tracking-tight">Sign In to Outdeed</h3>
+            <p class="text-xs text-gray-500 mb-6">Access your customized workspace, profile configurations, and real-time job application logs instantly.</p>
+            
+            <div class="space-y-4">
+                <button id="btn-fed-google" class="w-full flex items-center justify-center gap-3 border border-gray-300 py-2.5 rounded-lg font-bold text-sm hover:bg-gray-50 transition text-gray-700 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.113-5.136 4.113A5.73 5.73 0 0 1 8.2 12.8a5.73 5.73 0 0 1 5.79-5.714c1.456 0 2.743.5 3.77 1.326l3.223-3.223C18.99 3.326 15.868 2 13.99 2 8.47 2 4 6.47 4 12s4.47 10 9.99 10c6.14 0 9.47-4.36 9.47-9.43 0-.64-.07-1.125-.22-1.285H12.24z"/></svg>
+                    Continue with Google
+                </button>
+                <div class="flex items-center my-4">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="mx-3 text-[10px] text-gray-400 font-bold uppercase tracking-widest">Or Use Credentials</span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1 tracking-wide">Account Email Address</label>
+                    <input type="email" id="input-auth-email" placeholder="name@domain.lk" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1 tracking-wide">Account Password</label>
+                    <input type="password" id="input-auth-password" placeholder="••••••••" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold">
+                </div>
+                <button id="action-execute-auth" class="w-full bg-[#2557a7] text-white font-bold py-2.5 rounded-lg text-sm hover:bg-indeed-dark transition mt-2 cursor-pointer">Sign In Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT SYSTEM EXECUTION CORE RUNTIME ENGINE -->
+    <!-- ========================================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        // Firebase Configuration Context Map
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmWyEQI5V1mVq4sV0c3ap08TwLQOqAcuc",
+            authDomain: "ms-shops-5db4c.firebaseapp.com",
+            projectId: "ms-shops-5db4c",
+            storageBucket: "ms-shops-5db4c.firebasestorage.app",
+            messagingSenderId: "981166534138",
+            appId: "1:981166534138:web:9fefe68b8088fd1ab54843",
+            measurementId: "G-4VFJ1BK5V1"
+        };
+
+        // Initialize Firebase SDK Execution Instances
+        const firebaseAppInstance = initializeApp(firebaseConfig);
+        const securityAuthCore = getAuth(firebaseAppInstance);
+        const cloudFirestoreDatabase = getFirestore(firebaseAppInstance);
+
+        // Core App In-Memory Dataset
+        const applicationGlobalJobStateArray = [
+            { id: "outdeed_node_01", title: "Senior Enterprise Cloud Software Engineer", company: "Axiata Digital Labs Solutions", location: "colombo", type: "Full-time", salaryNum: 260000, salary: "LKR 260,000 - 310,000 a month", posted: "14 minutes ago", desc: "We are seeking a Senior Solutions Architect proficient in Cloud Systems Architecture, Kubernetes cluster balancing pipelines, and Firebase enterprise real-time database indexing schemes." },
+            { id: "outdeed_node_02", title: "Graphic Interface Designer Consultant", company: "Mitra Innovation International", location: "gampaha", type: "Remote", salaryNum: 145000, salary: "LKR 145,000 Fixed Base", posted: "2 hours ago", desc: "Join our global design team mapping out complex multi-tenant dashboards. Exceptional mastery over Tailwind configuration rules, component state design systems, and Figma asset compilation protocols required." },
+            { id: "outdeed_node_03", title: "Supply Chain Operations Delivery Manager", company: "PickMe Logistics Operations Corp", location: "colombo", type: "Full-time", salaryNum: 95000, salary: "LKR 95,000 + Incentive Metrics", posted: "1 day ago", desc: "Oversee operational delivery logistics metrics loops across western province hub fulfillment vectors. Experience tracking programmatic delivery structures via automated routing configurations is mandatory." },
+            { id: "outdeed_node_04", title: "Associate Accounts Assurance Audit Executive", company: "John Keells Holdings Management PLC", location: "galle", type: "Part-time", salaryNum: 65000, salary: "LKR 65,000 Hourly Scale", posted: "3 days ago", desc: "Part-time optimization vacancy processing transaction ledgers, corporate balancing books, and legal financial statements directly linked into central holding operations infrastructure modules." },
+            { id: "outdeed_node_05", title: "Technical Customer Engagement Specialist", company: "Dialog Axiata Telecommunications PLC", location: "kandy", type: "Full-time", salaryNum: 55000, salary: "LKR 55,000 Base Salary", posted: "5 days ago", desc: "Engage inside high-velocity enterprise client configuration troubleshooting structures. Resolving localized communication platform faults, SMS gateway drops, and user configuration inquiries." }
+        ];
+
+        // Track Applied Vacancy Arrays inside LocalStorage Memory Vector
+        let appliedJobsStorageVector = JSON.parse(localStorage.getItem('outdeed_applied_vector')) || [];
+
+        // DOM Handles Identification
+        const domTargetFeedListContainer = document.getElementById('job-feed-container');
+        const domJobDetailPreviewPanel = document.getElementById('job-detail-preview-panel');
+        const domTargetCounterString = document.getElementById('job-counter-string');
+        const domActionSearchTrigger = document.getElementById('search-btn');
+        const domModalAuthWrapper = document.getElementById('identity-auth-modal');
+        const domAuthStateArea = document.getElementById('auth-state-area');
+        const domMyJobsBadge = document.getElementById('my-jobs-badge');
+
+        // ROUTER VIEW INTERACTIVE TABS HANDLES
+        const routerTabsMap = {
+            'home': { tab: document.getElementById('tab-home'), view: document.getElementById('view-home') },
+            'my-jobs': { tab: document.getElementById('tab-my-jobs'), view: document.getElementById('view-my-jobs') },
+            'profile': { tab: document.getElementById('tab-profile'), view: document.getElementById('view-profile') }
+        };
+
+        // ==========================================
+        // SINGLE PAGE ROUTING TAB VIEW CONTROLLER
+        // ==========================================
+        function executeViewRoutingNavigation(targetViewKeyString) {
+            Object.keys(routerTabsMap).forEach(key => {
+                if(key === targetViewKeyString) {
+                    routerTabsMap[key].view.classList.remove('hidden');
+                    routerTabsMap[key].tab.className = "px-3 py-2 text-[#2557a7] border-b-3 border-[#2557a7] font-bold text-sm transition-all cursor-pointer";
+                } else {
+                    routerTabsMap[key].view.classList.add('hidden');
+                    routerTabsMap[key].tab.className = "px-3 py-2 text-gray-600 hover:text-[#2557a7] hover:bg-gray-50 rounded-lg font-bold text-sm transition-all relative cursor-pointer";
+                }
+            });
+            
+            if(targetViewKeyString === 'my-jobs') renderMyJobsViewLayout();
+            if(targetViewKeyString === 'profile') syncProfileDisplayParameters();
+        }
+
+        Object.keys(routerTabsMap).forEach(key => {
+            routerTabsMap[key].tab.addEventListener('click', () => executeViewRoutingNavigation(key));
+        });
+        document.getElementById('logo-trigger').addEventListener('click', () => executeViewRoutingNavigation('home'));
+
+        // ==========================================
+        // DYNAMIC FEED RENDERING ENGINE PIPELINE
+        // ==========================================
+        function executeRenderPipelineDisplay(targetDataPayloadStreamArray) {
+            if(!domTargetFeedListContainer) return;
+            domTargetFeedListContainer.innerHTML = "";
+            
+            if(domTargetCounterString) {
+                domTargetCounterString.innerText = `Job feed: ${targetDataPayloadStreamArray.length} active vacancies located`;
+            }
+
+            if(targetDataPayloadStreamArray.length === 0) {
+                domTargetFeedListContainer.innerHTML = `<p class="p-6 text-center text-sm text-gray-500 bg-white rounded-lg border border-gray-200">No vacancies match your specific parameter tracking criteria.</p>`;
+                return;
+            }
+
+            targetDataPayloadStreamArray.forEach((job, index) => {
+                const isApplied = appliedJobsStorageVector.includes(job.id);
+                const generatedCardHtmlNodeTemplateLiteral = `
+                    <div class="job-card bg-white p-5 rounded-xl border border-gray-300 shadow-2xs cursor-pointer relative animate-fade-in" data-job-id="${job.id}" id="card-node-${job.id}">
+                        <h3 class="text-base font-bold text-gray-900 hover:underline leading-tight">${job.title}</h3>
+                        <p class="text-sm text-gray-600 font-medium mt-0.5">${job.company}</p>
+                        <p class="text-sm text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded inline-block mt-1.5">${job.location} • ${job.type}</p>
+                        <div class="text-sm font-bold text-gray-700 mt-2">${job.salary}</div>
+                        <div class="text-xs text-gray-400 mt-3 font-semibold flex items-center justify-between">
+                            <span>Active • ${job.posted}</span>
+                            ${isApplied ? '<span class="text-emerald-600 flex items-center gap-1 font-bold">✓ Applied</span>' : ''}
+                        </div>
+                    </div>
+                `;
+                domTargetFeedListContainer.insertAdjacentHTML('beforeend', generatedCardHtmlNodeTemplateLiteral);
+                
+                // Active auto binding listener execution loop
+                document.getElementById(`card-node-${job.id}`).addEventListener('click', () => loadTargetJobDetailViewPanel(job.id));
+            });
+
+            // Auto load first element on desktop layout split rendering pipeline
+            if(window.innerWidth >= 1024 && targetDataPayloadStreamArray.length > 0) {
+                loadTargetJobDetailViewPanel(targetDataPayloadStreamArray[0].id);
+            }
+        }
+
+        // ==========================================
+        // INDEED SPLIT RECT VIEW DETAIL HOOK PANEL
+        // ==========================================
+        function loadTargetJobDetailViewPanel(jobId) {
+            const selectedJobNode = applicationGlobalJobStateArray.find(j => j.id === jobId);
+            if(!selectedJobNode || !domJobDetailPreviewPanel) return;
+
+            // Highlight selected card node element trigger layout adjustments
+            document.querySelectorAll('.job-card').forEach(card => card.classList.remove('active-selected'));
+            const activeCardNode = document.getElementById(`card-node-${jobId}`);
+            if(activeCardNode) activeCardNode.classList.add('active-selected');
+
+            const isAlreadyApplied = appliedJobsStorageVector.includes(jobId);
+
+            domJobDetailPreviewPanel.className = "bg-white border border-gray-300 rounded-xl p-6 shadow-md min-h-[50vh] max-h-[75vh] overflow-y-auto custom-scrollbar flex flex-col justify-between text-left animate-fade-in";
+            domJobDetailPreviewPanel.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-gray-900 leading-tight">${selectedJobNode.title}</h2>
+                        <a href="#" class="text-[#2557a7] hover:underline text-sm font-bold mt-1 block">${selectedJobNode.company}</a>
+                        <p class="text-sm text-gray-500 font-bold mt-0.5 uppercase tracking-wide">${selectedJobNode.location} District</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Job Compensation Matrix</div>
+                        <div class="text-base font-black text-gray-900 mt-1">${selectedJobNode.salary}</div>
+                        <span class="inline-block bg-white text-gray-700 border border-gray-300 text-xs px-2.5 py-1 rounded-md mt-2 font-bold">${selectedJobNode.type} Position</span>
+                    </div>
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wide">Full Vacancy Specification Overview</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">${selectedJobNode.desc}</p>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-gray-100 flex items-center gap-3">
+                    <button id="action-apply-trigger-${selectedJobNode.id}" class="w-full sm:w-auto bg-[#2557a7] text-white font-bold text-sm px-8 py-3 rounded-lg hover:bg-indeed-dark transition shadow-xs cursor-pointer ${isAlreadyApplied ? 'opacity-50 pointer-events-none bg-zinc-400' : ''}">
+                        ${isAlreadyApplied ? 'Application Submitted' : 'Apply Now'}
+                    </button>
+                </div>
+            `;
+
+            if(!isAlreadyApplied) {
+                document.getElementById(`action-apply-trigger-${selectedJobNode.id}`).addEventListener('click', () => executeJobApplicationPipeline(selectedJobNode.id));
+            }
+        }
+
+        // ==========================================
+        // EXECUTE JOB APPLICATION TRANSACTION PIPELINE
+        // ==========================================
+        function executeJobApplicationPipeline(jobId) {
+            if(!appliedJobsStorageVector.includes(jobId)) {
+                appliedJobsStorageVector.push(jobId);
+                localStorage.setItem('outdeed_applied_vector', JSON.stringify(appliedJobsStorageVector));
+                updateMyJobsSystemBadgeCount();
+                
+                alert("Outdeed Application Stream Instantiated!\n\nYour parameter profiles have been safely securely logged.");
+                
+                // Re-render data matrix loops to trigger layout updates
+                executeSearchQueryEvaluationPipeline();
+                loadTargetJobDetailViewPanel(jobId);
+            }
+        }
+
+        function updateMyJobsSystemBadgeCount() {
+            if(appliedJobsStorageVector.length > 0) {
+                domMyJobsBadge.innerText = appliedJobsStorageVector.length;
+                domMyJobsBadge.classList.remove('hidden');
+            } else {
+                domMyJobsBadge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // MY JOBS VIEW CONTAINER LAYOUT GENERATOR
+        // ==========================================
+        function renderMyJobsViewLayout() {
+            const container = document.getElementById('my-jobs-list-container');
+            if(!container) return;
+            container.innerHTML = "";
+
+            const appliedObjects = applicationGlobalJobStateArray.filter(j => appliedJobsStorageVector.includes(j.id));
+            
+            if(appliedObjects.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center bg-white rounded-xl border border-gray-200">
+                        <p class="text-sm font-semibold text-gray-400">You haven't submitted parameters towards active vacancies yet.</p>
+                        <button onclick="document.getElementById('tab-home').click()" class="mt-3 text-sm font-bold text-[#2557a7] hover:underline cursor-pointer">Explore platform job feeds →</button>
+                    </div>
+                `;
+                return;
+            }
+
+            appliedObjects.forEach(job => {
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-2xs flex justify-between items-center animate-fade-in">
+                        <div>
+                            <h4 class="font-bold text-gray-900">${job.title}</h4>
+                            <p class="text-sm text-gray-500 font-semibold">${job.company} • ${job.location}</p>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">Applied</span>
+                    </div>
+                `;
+            });
+        }
+
+        // ==========================================
+        // PROFILE SYNCHRONIZATION DATA MODULE
+        // ==========================================
+        function syncProfileDisplayParameters() {
+            const userInstance = securityAuthCore.currentUser;
+            const domName = document.getElementById('profile-user-name');
+            const domEmail = document.getElementById('profile-user-email');
+            const domPhone = document.getElementById('profile-user-phone');
+            const domAvatar = document.getElementById('profile-avatar-node');
+
+            if(userInstance) {
+                domName.innerText = userInstance.displayName || "Outdeed User Profile";
+                domEmail.innerText = userInstance.email || "No Email Specified";
+                domPhone.innerText = userInstance.phoneNumber || "+94 77 123 4567";
+                domAvatar.innerText = (userInstance.displayName || "U").charAt(0);
+            } else {
+                domName.innerText = "Guest Account Profile";
+                domEmail.innerText = "Not Connected to Security Context Session";
+                domPhone.innerText = "+94 (Sync at Authentication Panel)";
+                domAvatar.innerText = "G";
+            }
+        }
+
+        // ==========================================
+        // ACTIVE RUNTIME SEARCH MATRIX QUERY ENGINE
+        // ==========================================
+        function executeSearchQueryEvaluationPipeline() {
+            const term = document.getElementById('search-title').value.toLowerCase().trim();
+            const loc = document.getElementById('search-location').value;
+
+            const res = applicationGlobalJobStateArray.filter(job => {
+                const matchKeywords = job.title.toLowerCase().includes(term) || job.company.toLowerCase().includes(term);
+                const matchLocation = loc === "" || job.location === loc;
+                return matchKeywords && matchLocation;
+            });
+
+            executeRenderPipelineDisplay(res);
+        }
+
+        if(domActionSearchTrigger) domActionSearchTrigger.addEventListener('click', executeSearchQueryEvaluationPipeline);
+
+        // ==========================================
+        // FIREBASE INTERACTIVE SECURE AUTH HANDLERS
+        // ==========================================
+        if(document.getElementById('nav-login-btn')) {
+            document.getElementById('nav-login-btn').addEventListener('click', () => domModalAuthWrapper.classList.add('flex'));
+        }
+        document.getElementById('close-identity-modal').addEventListener('click', () => domModalAuthWrapper.classList.remove('flex'));
+
+        // Handle Real Auth State Changes instantly updates layout components
+        onAuthStateChanged(securityAuthCore, (user) => {
+            if(user) {
+                // Update navigation configuration blocks to render logged state nodes
+                domAuthStateArea.innerHTML = `
+                    <div class="relative group flex items-center gap-2 cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-[#2557a7] text-white flex items-center justify-center font-black text-sm uppercase shadow-2xs">${(user.displayName || "U").charAt(0)}</div>
+                        <span class="hidden sm:block text-sm font-bold text-gray-700 max-w-[120px] truncate">${user.displayName || 'User profile'}</span>
+                        <button id="action-signout-trigger" class="ml-2 text-xs font-bold text-red-600 hover:underline cursor-pointer">Sign Out</button>
+                    </div>
+                `;
+                
+                document.getElementById('action-signout-trigger').addEventListener('click', () => {
+                    signOut(securityAuthCore).then(() => alert("Identity token revoked. Session ended."));
+                });
+
+                domModalAuthWrapper.classList.remove('flex');
+            } else {
+                domAuthStateArea.innerHTML = `<button id="nav-login-btn" class="px-4 py-2 bg-[#2557a7] text-white text-sm font-bold rounded-md hover:bg-indeed-dark transition shadow-xs cursor-pointer">Sign in</button>`;
+                document.getElementById('nav-login-btn').addEventListener('click', () => domModalAuthWrapper.classList.add('flex'));
+            }
+            
+            syncProfileDisplayParameters();
+        });
+
+        // Federated Sign In Trigger Loops
+        document.getElementById('btn-fed-google').addEventListener('click', () => {
+            const provider = new GoogleAuthProvider();
+            signInWithPopup(securityAuthCore, provider)
+                .then((res) => alert(`Identity Authorized Securely: ${res.user.displayName}`))
+                .catch((err) => alert(`Federated Validation Exception: ${err.message}`));
+        });
+
+        document.getElementById('action-execute-auth').addEventListener('click', () => {
+            const email = document.getElementById('input-auth-email').value.trim();
+            const pass = document.getElementById('input-auth-password').value;
+
+            if(!email || !pass) return alert("Fields cannot remain undefined.");
+
+            signInWithEmailAndPassword(securityAuthCore, email, pass)
+                .then((res) => alert(`Session established: ${res.user.email}`))
+                .catch((err) => alert(`Handshake Failure Error: ${err.message}`));
+        });
+
+        // Initialize Native Page View Trigger Anchors
+        document.addEventListener('DOMContentLoaded', () => {
+            executeRenderPipelineDisplay(applicationGlobalJobStateArray);
+            updateMyJobsSystemBadgeCount();
+        });
+    </script>
+</body>
+</html>
